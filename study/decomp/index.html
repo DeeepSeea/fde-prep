@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>문제 분해 노선도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE everyday (study tool, careful and clear)
+   IDEA a metro map: solving a problem is riding one line through 7 stations; thinking tools are interchange lines
+   PICTURE the route map itself — thick red main line, stations, coloured tool lines branching off; it is the navigation
+   COLOUR white ground, black ink, red main line, blue/amber/green tool families; night #0e1116
+   TYPE Figtree 800 for figures + Noto Sans KR for Korean text
+   LAYOUT laptop: map full width under a modest title, station detail below in two columns; phone: map turns vertical */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--muted:light-dark(#5b636d,#a3acb7);
+  --line:light-dark(#e2e5e9,#262c35);--soft:light-dark(#f5f6f8,#161b22);
+  --red:light-dark(#e6261f,#ff5a4f);--blue:light-dark(#0a5cff,#5a92ff);--amber:light-dark(#c98a00,#ffc233);--green:light-dark(#00a05a,#37c985);
+  --red-soft:light-dark(#fdeceb,#3a1513);--blue-soft:light-dark(#e8f0ff,#14234a);--amber-soft:light-dark(#fff5da,#3a2c08);--green-soft:light-dark(#e3f6ec,#0f3322);
+  --disp:"Figtree","Noto Sans KR",system-ui,sans-serif;--text:"Noto Sans KR","Figtree",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--text);overflow-x:clip;margin:0;word-break:keep-all;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding-block:10px}
+.brand{font:800 18px/1.2 var(--disp);display:flex;align-items:center;gap:8px}
+.brand i{width:14px;height:14px;border-radius:50%;border:4px solid var(--red);display:inline-block}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto}
+nav a{flex:none;white-space:nowrap;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:99px;font-size:14.5px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);font-weight:700}
+.status{font-size:13px;color:var(--muted)}
+main{padding-block:28px 72px}
+.view{display:grid;gap:28px}
+h1,h2,h3{font-family:var(--disp);line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h2{font-size:26px;font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:17px;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+a{color:var(--blue)}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+.soft{background:var(--soft);border-color:transparent}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.stack{display:grid;gap:12px;align-content:start}
+ul.list,ol.list{margin:0;padding-left:20px;display:grid;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill.blue{background:var(--blue-soft);color:var(--blue)}.pill.amber{background:var(--amber-soft);color:var(--amber)}.pill.green{background:var(--green-soft);color:var(--green)}.pill.red{background:var(--red-soft);color:var(--red)}
+button{font:inherit;font-size:15px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;line-height:1.6;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:150px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.coach{white-space:pre-wrap;background:var(--blue-soft);border-radius:12px;padding:14px 16px;font-size:15px}
+/* map */
+.fig{position:relative;height:250px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.st{cursor:pointer}
+.st:focus{outline:none}
+.st:focus-visible circle.ring{stroke:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{display:inline-block;width:22px;height:6px;border-radius:3px}
+dl.fmt{margin:0;display:grid;gap:14px}
+dl.fmt dt{font-weight:700;font-size:14px;color:var(--muted);margin-bottom:2px}
+dl.fmt dd{margin:0}
+/* tools */
+.toolgrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.toolgrid{grid-template-columns:1fr}}
+.toollist{display:grid;gap:6px}
+.toollist button{text-align:left;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.voice{display:inline-flex;gap:4px}
+.voice button{min-height:32px;padding:4px 10px;font-size:13px}
+/* walk */
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{min-height:36px;padding:4px 12px}
+.reveal{border-left:5px solid var(--red);padding-left:16px;display:grid;gap:10px}
+.why{background:var(--amber-soft);border-radius:12px;padding:12px 16px}
+/* tree */
+.tree ul{list-style:none;margin:0;padding-left:22px;position:relative}
+.tree>ul{padding-left:0}
+.tree li{position:relative;padding:4px 0 4px 18px}
+.tree ul ul li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:3px solid var(--line)}
+.tree ul ul li:last-child::before{bottom:auto;height:20px}
+.tree ul ul li::after{content:"";position:absolute;left:0;top:20px;width:14px;border-top:3px solid var(--line)}
+.tree .node{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--soft);font-size:15px}
+.tree>ul>li>.node{background:var(--red);color:#fff;font-weight:700}
+.tree>ul>li>ul>li>.node{background:var(--blue-soft);color:var(--ink)}
+.treebox{overflow-x:auto;padding:4px}
+/* mece */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+.opts button.right{background:var(--green-soft);border-color:var(--green);color:var(--ink)}
+.opts button.wrong{background:var(--red-soft);border-color:var(--red);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:2px solid var(--ink);border-radius:8px;padding:4px 10px;font-weight:600;font-size:15px}
+/* habit */
+.loglist{display:grid;gap:8px}
+.logitem{border-top:1px solid var(--line);padding-top:8px;font-size:14.5px}
+.big{font:800 40px/1 var(--disp);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--green)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<header class="top band">
+  <div class="in topin">
+    <div class="brand"><i aria-hidden="true"></i>문제 분해 노선도</div>
+    <nav aria-label="섹션">
+      <a href="#route">노선도</a>
+      <a href="#tools">사고 도구</a>
+      <a href="#walk">풀이 따라가기</a>
+      <a href="#solo">직접 풀기</a>
+      <a href="#mece">MECE 판별</a>
+      <a href="#habit">사고 습관</a>
+    </nav>
+    <span class="status" id="status">불러오는 중</span>
+  </div>
+</header>
+
+<main class="band"><div class="in">
+<p style="margin:0 0 20px;padding:10px 14px;border-radius:10px;border:1px solid currentColor;font-size:14px;opacity:.8">이 버전은 지금 쓰는 기기의 브라우저에만 저장됩니다. claude.ai 버전과 기록이 공유되지 않으니 한 기기에서는 한 버전만 쓰는 것을 권장합니다. Claude 코칭 버튼은 프롬프트를 복사해 claude.ai 채팅에 붙여 넣는 방식으로 동작합니다.</p>
+
+<!-- ROUTE -->
+<section class="view" id="v-route">
+  <div class="stack">
+    <h1>어떤 문제든 같은 노선을 탑니다</h1>
+    <p class="lead">모호한 고객 문제를 7개 역을 차례로 지나며 풉니다. 역마다 쓰는 사고 도구가 다른 노선으로 갈라집니다. 역을 눌러 보세요.</p>
+  </div>
+  <div class="stack">
+    <div class="fig" id="mapFig"><svg id="map" role="img" aria-label="문제 분해 7단계 노선도"></svg></div>
+    <div class="legend">
+      <span><b style="background:var(--red)"></b>풀이 노선 (7단계)</span>
+      <span><b style="background:var(--blue)"></b>구조화 도구</span>
+      <span><b style="background:var(--amber)"></b>가설·우선순위 도구</span>
+      <span><b style="background:var(--green)"></b>데이터·검증 도구</span>
+    </div>
+  </div>
+  <div class="g2" id="stationDetail"></div>
+</section>
+
+<!-- TOOLS -->
+<section class="view" id="v-tools" hidden>
+  <div class="stack">
+    <h1>사고 도구 10가지</h1>
+    <p class="lead">도구마다 같은 순서로 설명합니다: 한 줄 요약, 언제 쓰나, 방법, 예시, 흔한 실수, 바로 해 보기.</p>
+  </div>
+  <div class="toolgrid">
+    <div class="toollist" id="toolList"></div>
+    <div class="panel stack" id="toolCard"></div>
+  </div>
+</section>
+
+<!-- WALK -->
+<section class="view" id="v-walk" hidden>
+  <div class="stack">
+    <h1>풀이 따라가기: 응급실 대기 시간</h1>
+    <p class="lead">"우리 병원 응급실 대기 시간이 너무 길어요." 이 한 문장에서 시작합니다. 단계마다 먼저 스스로 생각을 적고, 그다음 풀이와 "왜 이렇게 생각했나"를 펼쳐 보세요.</p>
+  </div>
+  <div class="steps" id="walkSteps" role="group" aria-label="단계"></div>
+  <div class="g2">
+    <div class="panel stack">
+      <div class="row between"><h2 id="wTitle">–</h2><span class="pill red" id="wTool"></span></div>
+      <p id="wQ"></p>
+      <label for="wMine" class="small muted">내 생각 (이 페이지에만 잠깐 남습니다)</label>
+      <textarea id="wMine" placeholder="풀이를 보기 전에 2–3줄이라도 적어 보세요."></textarea>
+      <div class="row"><button class="go" type="button" id="wShow">풀이 펼치기</button><button type="button" id="wNext">다음 단계</button></div>
+    </div>
+    <div class="panel stack" id="wAnswer"><p class="muted">왼쪽에 먼저 생각을 적고 "풀이 펼치기"를 누르세요.</p></div>
+  </div>
+</section>
+
+<!-- SOLO -->
+<section class="view" id="v-solo" hidden>
+  <div class="stack">
+    <h1>직접 풀기</h1>
+    <p class="lead">문제를 고르고 7개 역을 하나씩 지나갑니다. 막히면 "힌트"는 답 대신 질문 하나를 줍니다. "코칭"은 그 단계만 짚어 줍니다. 쓴 내용은 자동 저장됩니다.</p>
+  </div>
+  <div class="panel stack soft">
+    <div class="row between"><h3>문제</h3><span class="small muted" id="soloSaved"></span></div>
+    <div class="row" id="probBtns"></div>
+    <div id="customBox" hidden class="stack">
+      <label for="customProb" class="small muted">내 문제 (뉴스 기사, 주변에서 들은 고민 등)</label>
+      <input type="text" id="customProb" placeholder="예: 학교 도서관 열람실 자리가 시험 기간마다 부족하다.">
+    </div>
+    <p id="probText" style="font-weight:700;font-size:18px"></p>
+  </div>
+  <div class="steps" id="soloSteps" role="group" aria-label="단계"></div>
+  <div class="g2">
+    <div class="panel stack">
+      <div class="row between"><h2 id="sTitle">–</h2><span class="pill red" id="sTool"></span></div>
+      <div id="sGuide"></div>
+      <label for="sText" class="small muted" id="sLabel">내 답</label>
+      <textarea id="sText"></textarea>
+      <div class="row">
+        <button type="button" id="sHint">힌트 (질문 하나)</button>
+        <button type="button" class="go" id="sCoach">이 단계 코칭 받기</button>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel stack" id="treePanel" hidden>
+        <h3>이슈 트리 미리보기</h3>
+        <p class="small muted">들여쓰기(스페이스 2칸)로 가지를 만들면 여기서 나무로 그려집니다.</p>
+        <div class="treebox tree" id="treeView"></div>
+        <p class="small muted" id="treeStat"></p>
+      </div>
+      <div class="coach" id="sCoachOut" hidden></div>
+      <div class="panel stack">
+        <h3>지금까지 지나온 역</h3>
+        <div id="sProgress" class="small"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MECE -->
+<section class="view" id="v-mece" hidden>
+  <div class="stack">
+    <h1>MECE 판별 훈련</h1>
+    <p class="lead">나눈 조각들이 겹치지 않고(Mutually Exclusive), 빠짐없이(Collectively Exhaustive) 전체를 덮는지 판별합니다. 점수는 매기지 않습니다. 해설과 고친 버전을 보며 감을 익히세요.</p>
+  </div>
+  <div class="panel stack" id="meceBox"></div>
+</section>
+
+<!-- HABIT -->
+<section class="view" id="v-habit" hidden>
+  <div class="stack">
+    <h1>평소에 이렇게 생각하는 사람이 되는 법</h1>
+    <p class="lead">면접장에서 갑자기 구조적으로 생각할 수는 없습니다. 일상의 작은 문제로 매일 같은 동작을 반복하면, 실전에서 손이 먼저 나갑니다.</p>
+  </div>
+  <div class="g2" id="habitCards"></div>
+  <div class="g2">
+    <div class="panel stack">
+      <div class="row between"><h2>오늘의 10분 연습</h2><button type="button" id="newPrompt">다른 문제</button></div>
+      <p id="dailyKind" class="pill green" style="justify-self:start"></p>
+      <p id="dailyPrompt" style="font-size:18px;font-weight:700"></p>
+      <p id="dailyHow" class="small muted"></p>
+      <label for="dailyText" class="small muted">내 답</label>
+      <textarea id="dailyText" placeholder="3줄이면 충분합니다."></textarea>
+      <div class="row"><button class="go" type="button" id="dailySave">기록하기</button><button type="button" id="dailyAsk">짧은 피드백</button></div>
+      <div class="coach" id="dailyOut" hidden></div>
+    </div>
+    <div class="panel stack">
+      <h2>연습 기록</h2>
+      <div class="row" style="gap:24px">
+        <div><div class="big" id="dayCount">0</div><div class="small muted">연습한 날</div></div>
+        <div><div class="big" id="entryCount">0</div><div class="small muted">기록 수</div></div>
+      </div>
+      <div><div class="small muted" style="margin-bottom:6px">최근 28일</div><div class="dots" id="dots"></div></div>
+      <div class="loglist" id="logList"></div>
+    </div>
+  </div>
+  <div class="panel stack soft">
+    <h2>더 읽어 볼 책</h2>
+    <ul class="list">
+      <li><b>The Pyramid Principle</b> (Barbara Minto): 결론부터 쓰고 근거를 MECE로 묶는 글쓰기와 사고법의 원전.</li>
+      <li><b>Bulletproof Problem Solving</b> (Charles Conn, Robert McLean): 문제 정의 → 이슈 트리 → 우선순위 → 분석 → 종합의 7단계. 이 페이지의 노선과 거의 같은 흐름.</li>
+      <li><b>Case in Point</b> (Marc Cosentino): 컨설팅 케이스 면접 연습서. 구조화와 페르미 추정 문제가 많음.</li>
+    </ul>
+    <p class="small muted">한국어판 제목과 출간 여부는 서점에서 확인하세요.</p>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+
+function offline(prompt,out){
+  out.hidden=false;out.innerHTML="";
+  const p=document.createElement("p");p.textContent="이 페이지에서는 Claude를 바로 부를 수 없어요. 아래 프롬프트를 복사해서 Safari의 claude.ai 채팅에 붙여 넣으세요.";
+  const b=document.createElement("button");b.type="button";b.textContent="프롬프트 복사";b.style.marginTop="8px";
+  const pre=document.createElement("pre");pre.textContent=prompt;pre.style.cssText="white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto;margin-top:8px;padding:10px;border-radius:8px;border:1px solid currentColor;opacity:.85";
+  b.onclick=()=>{const ok=()=>{b.textContent="복사됨";setTimeout(()=>b.textContent="프롬프트 복사",1500)};try{navigator.clipboard.writeText(prompt).then(ok,()=>sel(pre))}catch(e){sel(pre)}};
+  function sel(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+  out.appendChild(p);out.appendChild(b);out.appendChild(pre);
+}
+// ===== content =====
+const TOOLS = [
+ {id:"mece", fam:"blue", n:"MECE",
+  eli5:"피자를 자를 때 조각끼리 겹치지 않고, 남는 부분도 없게 자르는 것.",
+  ste:"나눈 항목은 서로 겹치지 않는다. 나눈 항목을 합치면 전체가 된다.",
+  when:"무엇이든 나눌 때마다. 이슈 트리의 모든 가지에 적용하는 점검 기준입니다.",
+  how:["나누는 기준을 하나로 정한다 (나이, 단계, 수식 등)","기준이 섞이지 않았는지 본다 (원인과 결과, 상위와 하위가 같은 층에 있으면 안 됨)","합치면 전체가 되는지 '기타'가 너무 크지 않은지 본다"],
+  ex:"매출 = 고객 수 × 구매 빈도 × 객단가. 수식으로 나누면 자동으로 MECE가 됩니다.",
+  mistake:["'온라인 채널'과 '마케팅'처럼 기준이 다른 것을 한 층에 놓기","'날씨'(원인)와 '수요 감소'(결과)를 나란히 놓기","'기타'에 절반이 들어가는 분류"],
+  try:"오늘 쓴 돈을 MECE로 세 가지로 나눠 보세요. 두 가지 다른 기준으로."},
+ {id:"tree", fam:"blue", n:"이슈 트리",
+  eli5:"큰 질문을 나뭇가지처럼 작은 질문으로 계속 나누는 것. 가장 작은 가지는 바로 확인할 수 있는 질문이 돼요.",
+  ste:"핵심 질문을 맨 위에 둔다. 아래로 갈수록 작고 확인 가능한 질문으로 나눈다. 층마다 MECE를 지킨다.",
+  when:"문제를 받고 '어디부터 봐야 하지?'라는 생각이 들 때. 노선의 3번 역.",
+  how:["맨 위 질문을 하나로 쓴다 (예: 왜 대기 시간이 긴가?)","나누는 기준을 고른다: 수식, 프로세스 단계, 구성 요소, 이해관계자","2–3층까지 나눈다. 마지막 가지는 데이터로 답할 수 있어야 한다"],
+  ex:"대기 시간 → 도착~분류 / 분류~진료 / 진료~결과 / 결과~퇴실. 각 구간 → 사람 부족? 공간 부족? 절차 지연?",
+  mistake:["첫 층부터 해결책을 적기 (\"의사를 더 뽑는다\")","층마다 기준이 바뀌어 겹치기","5층 이상 너무 깊게 내려가기"],
+  try:"'왜 아침에 늦게 일어날까?'를 3층 이슈 트리로."},
+ {id:"formula", fam:"blue", n:"수식 분해",
+  eli5:"결과를 곱하기와 더하기로 쪼개면, 어느 숫자가 문제인지 바로 보여요.",
+  ste:"목표 지표를 수식으로 쓴다. 각 항을 다시 수식으로 쓴다. 어느 항이 변했는지 데이터로 찾는다.",
+  when:"목표가 숫자일 때 (매출, 시간, 비용, 폐기량). 가장 빨리 MECE가 되는 분해법.",
+  how:["목표 지표를 정한다","곱(×) 또는 합(+)으로 나눈다","항마다 '이걸 바꿀 수 있는 사람은 누구인가'를 적는다"],
+  ex:"폐기량 = 입고량 − 판매량 − 할인 판매량. 입고량 = 발주량 × 배송 정확도.",
+  mistake:["단위가 맞지 않는 수식","곱으로 나눌 때 항끼리 독립이 아님을 놓치기"],
+  try:"카페의 하루 매출을 수식으로 3단계까지 나눠 보세요."},
+ {id:"hypo", fam:"amber", n:"가설 중심 사고",
+  eli5:"보물을 찾을 때 섬 전체를 파지 않고, '여기 있을 것 같다'는 곳부터 파 보는 것.",
+  ste:"가장 그럴듯한 답을 먼저 정한다. 그 답이 맞는지 확인할 데이터를 정한다. 틀리면 다음 가설로 간다.",
+  when:"이슈 트리를 그린 다음. 모든 가지를 다 볼 시간이 없을 때.",
+  how:["가설을 한 문장으로: '대기 시간의 주원인은 입원 병상 부족이다'","이 가설이 맞다면 데이터에서 무엇이 보여야 하는지 적는다","가장 싸게 확인할 방법부터 한다"],
+  ex:"가설: 결과 대기(검사 결과)가 가장 길다 → 확인: 구간별 평균 시간 비교 → 틀리면 병상 대기로.",
+  mistake:["가설을 정답으로 믿고 반대 증거를 무시하기","확인할 수 없는 가설 세우기"],
+  try:"동네 가게 하나가 망한 이유를 가설 2개로 쓰고, 각각 확인 방법을 적어 보세요."},
+ {id:"whys", fam:"amber", n:"5 Whys",
+  eli5:"\"왜?\"를 다섯 번 물으면 겉 증상 밑의 진짜 원인이 나와요.",
+  ste:"문제에 '왜'를 묻는다. 답에 다시 '왜'를 묻는다. 바꿀 수 있는 원인이 나올 때까지 반복한다.",
+  when:"고객이 말하는 문제가 증상처럼 들릴 때. 노선 2번 역의 질문 도구.",
+  how:["증상을 한 문장으로","'왜?'의 답은 사실로 확인된 것만","사람 탓이 아니라 구조(절차, 정보, 도구)에서 멈춘다"],
+  ex:"대기가 길다 → 병상이 없어서 → 입원 환자가 응급실에 머물러서 → 병동 퇴원이 오후에 몰려서 → 퇴원 결정이 회진 후에만 나서.",
+  mistake:["한 갈래로만 파고 다른 원인 놓치기","추측을 사실처럼 이어 붙이기"],
+  try:"'과제를 마감 직전에 한다'에 왜를 다섯 번."},
+ {id:"prio", fam:"amber", n:"우선순위 2×2",
+  eli5:"할 일을 '효과가 큰가'와 '하기 쉬운가' 두 줄로 나눠서, 크고 쉬운 것부터 해요.",
+  ste:"항목을 영향(크다/작다)과 노력(적다/많다)으로 나눈다. 영향이 크고 노력이 적은 것부터 한다.",
+  when:"가설이나 해결책이 여러 개일 때. 80/20 법칙: 20%의 원인이 80%의 결과를 만든다.",
+  how:["후보를 모두 적는다","각각 영향과 노력을 대략 표시한다","오른쪽 위(큰 영향, 적은 노력)에서 첫 버전을 고른다"],
+  ex:"병상 배정 화면(영향 큼, 노력 중간) > 예측 모델(영향 큼, 노력 큼) > 대기실 안내판(영향 작음, 노력 적음).",
+  mistake:["'영향'을 근거 없이 정하기","노력에 데이터 정리 시간을 빼먹기"],
+  try:"이번 주 할 일 6개를 2×2에 놓아 보세요."},
+ {id:"fermi", fam:"green", n:"페르미 추정",
+  eli5:"모르는 숫자를 아는 숫자들로 쪼개서 대충 맞히기.",
+  ste:"모르는 값을 아는 값의 곱으로 나눈다. 각 값을 대략 정한다. 결과의 자릿수가 맞는지 본다.",
+  when:"데이터가 없을 때 규모를 가늠해야 할 때. '이 문제를 풀면 얼마나 아끼나?'",
+  how:["구하는 값을 수식으로 나눈다","각 항에 근거 있는 대략값을 넣는다","다른 방법으로 한 번 더 추정해 비교한다"],
+  ex:"서울 응급실 하루 방문자 ≈ 서울 인구 950만 × 연간 응급실 방문율 약 10% ÷ 365 ≈ 하루 약 2,600명.",
+  mistake:["정확한 값에 집착하기 (자릿수가 맞으면 충분)","가정을 말하지 않기"],
+  try:"우리 학교 학생이 하루에 마시는 커피 잔 수를 추정해 보세요."},
+ {id:"onto", fam:"green", n:"온톨로지",
+  eli5:"회사가 사는 세상을 레고로 다시 만드는 것. 블록(객체), 블록의 색(속성), 블록 연결(관계), 블록으로 하는 동작(행동).",
+  ste:"현실을 객체, 속성, 관계, 행동으로 모델링한다. 행동은 사용자가 시스템에서 실제로 바꾸는 일이다.",
+  when:"노선 5번 역. 데이터를 결정과 연결할 때. 팔란티어 Foundry의 핵심 개념.",
+  how:["사용자의 결정에 필요한 명사만 객체로 고른다","결정에 쓰이는 속성과 그 데이터 출처를 적는다","객체 사이 관계(1:N, 시간에 따라 변하는지)를 적는다","사용자가 시스템에서 누를 버튼(행동)을 적는다"],
+  ex:"객체: 환자, 병상, 의료진 · 관계: 환자→병상(시간에 따라 변함) · 행동: 병상 배정, 청소 요청, 병동 이송 요청.",
+  mistake:["행동 없이 '대시보드로 보여준다'에서 멈추기","문제에 나온 명사를 전부 객체로 만들기"],
+  try:"편의점 한 곳의 발주를 온톨로지로 그려 보세요 (객체 3개, 행동 2개)."},
+ {id:"premortem", fam:"green", n:"프리모템",
+  eli5:"\"6개월 뒤 이 프로젝트가 망했다\"고 상상하고, 왜 망했는지 미리 적어 보기.",
+  ste:"프로젝트가 실패했다고 가정한다. 실패 원인을 적는다. 각 원인을 미리 확인할 방법을 정한다.",
+  when:"노선 7번 역. 첫 버전을 정한 다음.",
+  how:["'실패했다'고 가정한다","원인을 데이터, 사용자, 조직 세 갈래로 적는다","가장 그럴듯한 3개에 확인 방법을 붙인다"],
+  ex:"실패 원인: 간호사가 화면을 안 씀 → 확인: 첫 주에 간호사 2명과 같이 써 보기.",
+  mistake:["기술 위험만 적고 사람·조직 위험 빼먹기"],
+  try:"이번 학기 계획이 실패했다고 가정하고 원인 3개."},
+ {id:"pyramid", fam:"blue", n:"피라미드 원칙",
+  eli5:"결론을 먼저 말하고, 그 밑에 이유 세 개를 받치는 피라미드처럼 말하기.",
+  ste:"결론을 먼저 말한다. 근거를 MECE로 묶는다. 위아래는 'So what?'과 'Why so?'로 이어진다.",
+  when:"분해한 결과를 고객이나 면접관에게 말할 때. 모든 역의 산출물을 정리할 때.",
+  how:["결론 한 문장","근거 2–4개 (MECE)","근거마다 사실 또는 데이터","점검: 아래에서 위로 'So what?(그래서?)', 위에서 아래로 'Why so?(왜?)'"],
+  ex:"\"첫 버전은 병상 배정 화면입니다. 이유는 세 가지입니다. 대기의 40%가 병상 대기이고, 데이터가 이미 있고, 간호사가 매일 결정하는 일이기 때문입니다.\"",
+  mistake:["과정을 시간 순서대로 다 말하고 결론을 마지막에","근거가 결론을 받치지 않음"],
+  try:"오늘 공부한 내용을 결론 1문장 + 근거 3개로."}
+];
+const TOOLMAP = Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+
+const STATIONS = [
+ {n:"문제 다시 쓰기", tools:["pyramid"], q:"누가, 어떤 결정을, 어떤 숫자로 더 잘하고 싶은가?",
+  out:"한 문장 문제 정의: \"[사용자]가 [결정]을 더 잘 내려서 [지표]를 [목표]만큼 바꾼다.\"",
+  ask:["이 문제로 가장 괴로운 사람은 누구인가?","그 사람이 매일 내리는 결정은 무엇인가?","무엇이 바뀌면 성공이라고 할 수 있나?"],
+  mistake:"고객이 처음 말한 문장을 그대로 문제로 받아들이기.",
+  say:"\"Before I start, let me restate the problem: …\""},
+ {n:"질문하기", tools:["whys"], q:"답하기 전에 무엇을 물어봐야 하나?",
+  out:"명확화 질문 5개와, 답을 못 들었을 때 둘 가정.",
+  ask:["지금은 어떻게 하고 있나? (현재 방식)","어디까지가 범위인가? (한 병원? 전국?)","이미 시도한 것은? 왜 안 됐나?","어떤 데이터가 있나?","누가 반대할까?"],
+  mistake:"질문 없이 바로 해결책으로 뛰어들기. 면접에서 가장 많이 감점되는 부분입니다.",
+  say:"\"Can I ask a few questions first? Who uses this today, and how?\""},
+ {n:"쪼개기", tools:["tree","mece","formula"], q:"이 문제를 겹치지 않고 빠짐없이 나누면?",
+  out:"2–3층 이슈 트리. 마지막 가지는 데이터로 확인 가능한 질문.",
+  ask:["수식으로 쓸 수 있나?","시간 순서(프로세스)로 나눌 수 있나?","구성 요소나 이해관계자로 나눌 수 있나?"],
+  mistake:"첫 층에 해결책을 적기. 층마다 기준이 섞이기.",
+  say:"\"I'll break this down by stage: arrival, triage, treatment, and discharge.\""},
+ {n:"가설과 우선순위", tools:["hypo","prio"], q:"어느 가지가 가장 중요할 것 같고, 무엇부터 확인하나?",
+  out:"검증할 가설 2–3개와 순서, 각각의 확인 방법.",
+  ask:["가장 그럴듯한 원인은?","그게 맞다면 데이터에서 무엇이 보여야 하나?","가장 싸고 빠른 확인 방법은?"],
+  mistake:"모든 가지를 똑같이 다 보려고 하기.",
+  say:"\"My first hypothesis is that bed availability is the main bottleneck, because…\""},
+ {n:"데이터와 모델", tools:["onto","fermi"], q:"무엇을 데이터로 표현하고, 어디서 가져오나?",
+  out:"필요한 데이터 목록(출처, 품질 문제)과 온톨로지 초안(객체·속성·관계·행동).",
+  ask:["결정에 꼭 필요한 정보는?","그 정보는 어느 시스템에 있나? 누가 입력하나?","무엇이 지저분하거나 늦게 들어오나?","규모는 대략 얼마인가? (페르미)"],
+  mistake:"데이터가 깨끗하고 다 있다고 가정하기.",
+  say:"\"The key objects are patients, beds, and staff. The main action is assigning a bed.\""},
+ {n:"첫 버전", tools:["prio"], q:"1주 안에 사용자에게 보여줄 수 있는 가장 작은 것은?",
+  out:"첫 버전 한 문장 + 사용자가 그걸로 하는 행동 + 성공 확인 방법.",
+  ask:["결정 하나만 돕는다면 무엇인가?","데이터가 부족하면 수동 입력으로 시작할 수 있나?","첫 주에 누가 써 볼 것인가?"],
+  mistake:"처음부터 예측 모델이나 완성형 플랫폼을 제안하기.",
+  say:"\"In week one, I'd ship a simple bed board that nurses can update.\""},
+ {n:"위험 점검", tools:["premortem","pyramid"], q:"무엇이 틀릴 수 있고, 어떻게 미리 알 수 있나?",
+  out:"위험 3개(데이터, 사용자, 조직)와 확인 방법, 그리고 결론 먼저 요약 3문장.",
+  ask:["실패했다면 왜일까?","가장 자신 없는 가정은?","결론을 3문장으로 말하면?"],
+  mistake:"기술 위험만 보고 사람과 조직을 빼먹기.",
+  say:"\"The biggest risk is adoption. I'd check it by sitting with two nurses in week one.\""}
+];
+
+const WALK = [
+ {mine:"이 문장에서 누가 어떤 결정을 내리는 사람일까요? 성공은 무엇으로 잴까요?",
+  ans:["사용자: 응급실 책임 간호사 (병상 배정을 실제로 결정)","결정: 어느 환자를 어느 병상에 언제 보낼지","지표: 도착부터 진료 시작까지 시간의 중앙값, 그리고 응급실 체류 시간","한 문장: \"책임 간호사가 병상 배정을 더 빨리 결정해서 체류 시간 중앙값을 줄인다.\""],
+  why:"'대기 시간'은 결과일 뿐입니다. 그 숫자를 매일 움직일 수 있는 사람을 찾으면 화면과 데이터가 정해집니다. 병원장은 숫자를 보고, 간호사는 숫자를 바꿉니다."},
+ {mine:"답하기 전에 병원 담당자에게 무엇을 물어보겠어요? 5개 적어 보세요.",
+  ans:["지금 대기 시간은 어떻게 재나요? (정의를 맞추기)","가장 오래 기다리는 환자는 어떤 사람들인가요?","병상 현황은 어디서 보나요? 화이트보드? 시스템?","작년에 시도했다가 안 된 것이 있나요?","이 일에 반대하거나 바쁜 부서가 있나요?"],
+  why:"면접관(고객)은 정보를 숨기고 있습니다. 좋은 질문은 '현재 방식', '정의', '이미 실패한 것', '사람'을 묻습니다. 5 Whys로 물으면: 대기가 길다 → 병상이 없다 → 입원 환자가 응급실에 머문다 → 병동 퇴원이 오후에 몰린다."},
+ {mine:"체류 시간을 겹치지 않고 빠짐없이 나눠 보세요. 어떤 기준으로 나누겠어요?",
+  ans:["기준: 환자가 지나가는 시간 순서(프로세스)","체류 시간 = 도착~분류 + 분류~진료 + 진료~검사 결과 + 결과~퇴실(입원·귀가)","각 구간을 다시: 사람 부족 / 공간(병상) 부족 / 절차·정보 지연","수식으로 나눴기 때문에 겹침과 빠짐이 없습니다 (MECE)"],
+  why:"시간 지표는 구간의 합으로 쓰면 자동으로 MECE가 됩니다. 원인(사람, 공간, 절차)을 첫 층에 두면 구간마다 다른 원인을 구분하지 못합니다. 그래서 수식이 먼저, 원인은 둘째 층입니다."},
+ {mine:"어느 구간이 가장 길 것 같나요? 그걸 어떻게 확인하겠어요?",
+  ans:["가설 1: 결과~퇴실, 특히 입원 병상 대기가 가장 길다","확인: 구간별 평균·중앙값 시간 비교 (진료 기록의 타임스탬프)","가설 2: 분류~진료 대기가 야간에 길다 → 확인: 시간대별 분포","순서: 가설 1부터. 데이터가 이미 있고 영향이 가장 크기 때문"],
+  why:"모든 가지를 다 보면 시간이 끝납니다. '맞다면 데이터에 무엇이 보여야 하나'를 먼저 정하면 필요한 데이터만 모읍니다. 2×2로 보면 가설 1은 영향 큼, 확인 노력 적음입니다."},
+ {mine:"결정을 돕기 위해 어떤 객체, 속성, 관계, 행동이 필요할까요?",
+  ans:["객체: 환자, 병상, 병동, 의료진","속성: 환자 도착 시각·중증도(KTAS)·입원 결정 여부 / 병상 상태(빈 병상, 청소 중, 사용 중)","관계: 환자 → 병상 (시간에 따라 바뀜), 병상 → 병동","행동: 병상 배정, 청소 요청, 병동 이송 요청","데이터 출처: 응급실 진료 기록, 병상 관리 시스템. 문제: 병상 상태가 수기로 늦게 입력됨"],
+  why:"행동이 있어야 '보는 화면'이 '일하는 화면'이 됩니다. 간호사가 화면에서 바로 배정하면 그 기록이 다시 데이터가 됩니다. 페르미로 규모 확인: 큰 병원 응급실은 하루 수백 명 규모라 실시간 화면이 의미 있습니다."},
+ {mine:"1주 안에 간호사에게 보여줄 수 있는 가장 작은 것은?",
+  ans:["병상 현황판: 병상별 상태와 입원 대기 환자 목록, 버튼으로 배정·청소 요청","데이터가 늦으면: 간호사가 화면에서 직접 상태를 바꾸게 (수동 입력부터)","확인: 간호사 2명과 하루 같이 써 보고, 배정 결정에 걸린 시간 비교"],
+  why:"예측 모델은 멋지지만 데이터와 신뢰가 먼저입니다. 가장 자주 내리는 결정 하나를 빠르게 만드는 것이 FDE의 첫 주입니다."},
+ {mine:"이 프로젝트가 실패했다면 왜일까요? 그리고 3문장으로 요약해 보세요.",
+  ans:["위험 1 (사람): 바쁜 간호사가 화면을 안 씀 → 첫 주에 옆에서 같이 쓰기","위험 2 (데이터): 병상 상태가 늦게 들어옴 → 수동 입력 버튼, 지연 시간 측정","위험 3 (조직): 병동이 이송 요청을 무시 → 병동 책임자와 사전 합의","요약: \"첫 버전은 병상 현황판입니다. 체류 시간의 가장 큰 구간이 병상 대기라는 가설 때문입니다. 첫 주에 간호사와 같이 써 보며 확인하겠습니다.\""],
+  why:"프리모템은 기술 밖의 위험을 꺼내 줍니다. 마지막 요약은 피라미드 원칙: 결론, 이유, 다음 행동. 면접에서 마무리를 이렇게 하면 전체 구조가 한 번에 전달됩니다."}
+];
+
+const PROBS = [
+ {id:"p1", t:"전력회사가 송전선 주변 산불 위험을 미리 예측하고 줄이고 싶다."},
+ {id:"p2", t:"글로벌 부품 공급망에서 핵심 부품이 제때 도착하지 않는다."},
+ {id:"p3", t:"대형 병원 응급실 대기 시간이 너무 길다."},
+ {id:"p4", t:"편의점 체인의 유통기한 폐기 식품이 너무 많다."},
+ {id:"p5", t:"시청이 불법 주정차 단속 인력을 어디에 배치할지 정하고 싶다."},
+ {id:"p6", t:"항공사 정비팀이 부품 고장을 미리 알고 싶다."},
+ {id:"custom", t:""}
+];
+
+const MECE = [
+ {q:"매출 하락 원인을 나눴다", items:["고객 수","구매 빈도","객단가"], a:0, e:"매출 = 고객 수 × 구매 빈도 × 객단가. 수식으로 나누면 겹침도 빠짐도 없습니다.", fix:"그대로 좋습니다. 다음 층에서 고객 수 = 신규 + 기존 재방문으로 나눌 수 있습니다."},
+ {q:"출퇴근 교통수단을 나눴다", items:["버스","지하철","대중교통","택시"], a:3, e:"'대중교통'이 버스와 지하철을 포함하므로 겹칩니다. 자가용, 자전거, 도보가 빠졌습니다.", fix:"대중교통(버스, 지하철) / 개인 차량(자가용, 택시) / 비동력(자전거, 도보)"},
+ {q:"응급실 체류 시간을 나눴다", items:["도착~분류","분류~진료","진료~결과","결과~퇴실"], a:0, e:"시간 순서로 이어진 구간의 합이라 MECE입니다.", fix:"그대로 좋습니다. 각 구간을 사람/공간/절차로 다시 나누세요."},
+ {q:"편의점 폐기가 많은 원인을 나눴다", items:["발주 과다","수요 감소","날씨"], a:3, e:"'날씨'는 '수요 감소'의 원인이라 층이 다릅니다(겹침). 짧은 유통기한 상품 입고, 진열 관리 문제가 빠졌습니다.", fix:"폐기량 = 입고량 − 판매량. 입고 쪽(발주량, 입고 시 남은 유통기한) / 판매 쪽(수요, 진열, 할인 판매)"},
+ {q:"회사 비용을 나눴다", items:["고정비","변동비"], a:0, e:"모든 비용은 생산량에 따라 변하거나 변하지 않거나 둘 중 하나입니다.", fix:"그대로 좋습니다. 단, 경계(준변동비)를 어디에 넣을지 기준을 정해 두세요."},
+ {q:"앱 사용자를 나눴다", items:["신규 사용자","활성 사용자","이탈 사용자"], a:1, e:"신규 사용자도 활성 사용자일 수 있어 겹칩니다. '가입 시점' 기준과 '활동 여부' 기준이 섞였습니다.", fix:"기준을 하나로: 지난 30일 활동 기준 → 신규 활성 / 기존 활성 / 휴면 / 탈퇴"},
+ {q:"송전선 산불 위험 요인을 나눴다", items:["설비 상태","주변 식생","기상"], a:2, e:"서로 겹치지는 않지만 사람의 활동(입산, 공사)과 지형(경사, 접근성)이 빠졌습니다.", fix:"발화원(설비 상태, 사람 활동) / 연료(식생) / 확산 조건(기상, 지형)"},
+ {q:"부품 도착 지연을 나눴다", items:["공급사 생산 지연","운송 지연","통관 지연","입고 처리 지연"], a:0, e:"부품이 지나가는 단계 순서로 나눠 MECE에 가깝습니다. 단, 발주 자체가 늦게 나간 경우가 있다면 맨 앞에 '발주 지연'을 더하세요.", fix:"발주 지연 / 생산 지연 / 운송 지연 / 통관 지연 / 입고 처리 지연"},
+ {q:"직원 이직 원인을 나눴다", items:["낮은 연봉","나쁜 상사","부족한 보상","성장 기회 부족"], a:3, e:"'낮은 연봉'은 '부족한 보상'에 포함되어 겹칩니다. 근무 환경(일의 양, 출퇴근, 근무 형태)이 빠졌습니다.", fix:"보상(연봉, 복지) / 사람(상사, 동료) / 일(성장, 업무량) / 환경(근무 형태, 위치)"}
+];
+const MOPTS = ["MECE","겹침 있음","빠짐 있음","겹침과 빠짐 모두"];
+
+const HABITS = [
+ {t:"모든 문제를 '누가, 무슨 결정'으로 다시 쓰기", d:"뉴스, 수업, 아르바이트에서 들은 불만을 한 문장으로 바꿔 보세요. \"[누가] [무슨 결정]을 [무엇 때문에] 못 하고 있다.\""},
+ {t:"숫자는 수식으로 쪼개기", d:"매출, 시간, 비용 같은 말을 들으면 머릿속에서 곱셈과 덧셈으로 나눠 보세요. MECE가 가장 빨리 몸에 붙는 방법입니다."},
+ {t:"줄 서는 곳에서 프로세스 그리기", d:"카페, 학생식당, 병원에서 줄을 서면 단계를 나누고 어디가 병목인지 추측하세요. 직접 관찰하는 것이 FDE의 일입니다."},
+ {t:"결론 먼저 말하기", d:"카톡, 과제 보고, 발표 모두 첫 문장을 결론으로. 그다음 '이유는 세 가지입니다'. 말하는 습관이 생각의 구조를 바꿉니다."},
+ {t:"\"So what?\"과 \"Why so?\" 묻기", d:"사실을 보면 '그래서 뭐가 달라지는데?', 주장을 보면 '왜 그렇게 말할 수 있지?'를 속으로 물으세요."},
+ {t:"내가 먼저, Claude는 나중에", d:"AI에게 바로 묻지 말고 내 분해를 먼저 쓰세요. 그다음 Claude의 분해와 비교해 내가 놓친 가지를 기록하면, 그 목록이 곧 나의 약점 지도입니다."}
+];
+
+const DAILY = [
+ ["페르미","우리 학교 학생이 하루에 마시는 커피는 몇 잔일까?","구하는 값을 곱셈으로 나누고, 각 항에 대략값을 넣으세요."],
+ ["페르미","서울 시내버스 한 대가 하루에 태우는 승객은?","운행 시간 × 회차 × 회차당 승객으로 나눠 보세요."],
+ ["페르미","전국 편의점에서 하루에 버려지는 삼각김밥은?","점포 수 × 점포당 입고량 × 폐기율."],
+ ["페르미","배달 앱 한 곳의 저녁 피크 1시간 주문 수는?","사용자 수 × 피크 시간 주문 비율."],
+ ["MECE","'대학생이 공부에 집중하지 못하는 이유'를 MECE로 3–4개","기준을 하나로 정하세요: 환경, 몸, 마음, 일정 등."],
+ ["MECE","'카페 매출을 늘리는 방법'을 수식으로 나눠 보기","매출 = 방문객 × 구매 전환 × 객단가 × 재방문."],
+ ["MECE","'자취방 고르는 기준'을 겹치지 않게 4개","돈, 위치, 공간, 안전처럼 기준이 섞이지 않게."],
+ ["프로세스","학생식당 점심 줄이 긴 이유를 단계별로","입장 → 메뉴 선택 → 결제 → 배식 → 자리. 어디가 병목일까요?"],
+ ["프로세스","온라인 쇼핑 반품 과정을 단계로 나누고 가장 불편한 곳은?","고객, 판매자, 택배 입장을 각각 생각해 보세요."],
+ ["프로세스","병원 외래 진료에서 기다리는 시간을 구간으로 나누기","접수 → 대기 → 진료 → 수납 → 약국."],
+ ["5 Whys","'수강신청에 실패했다'에 왜를 다섯 번","사람 탓에서 멈추지 말고 구조(시스템, 정보)까지."],
+ ["5 Whys","'팀 프로젝트가 마감 직전에 몰린다'에 왜를 다섯 번","각 답이 사실인지 확인하며."],
+ ["사용자·결정","지하철 혼잡도 데이터로 누가 어떤 결정을 할 수 있을까?","승객, 역무원, 운영사 각각의 결정을 적어 보세요."],
+ ["사용자·결정","날씨 데이터로 편의점 점주가 내릴 수 있는 결정 3개","결정마다 필요한 데이터도 함께."],
+ ["가설","동네 카페 하나가 문을 닫은 이유 가설 2개와 확인 방법","맞다면 무엇이 보여야 하는지."],
+ ["가설","도서관 열람실이 시험 기간에 부족한 진짜 이유는?","좌석 수? 자리 맡기? 이용 시간 분포?"],
+ ["온톨로지","배달 앱을 객체·속성·관계·행동으로","객체 3개, 행동 2개 이상."],
+ ["온톨로지","학교 수강신청 시스템을 온톨로지로","학생, 강의, 시간표 … 행동은?"],
+ ["피라미드","오늘 배운 것을 결론 1문장 + 근거 3개로","근거끼리 겹치지 않게."],
+ ["프리모템","다음 주 계획이 실패했다고 가정하고 원인 3개","사람, 시간, 정보 세 갈래로."]
+];
+
+// ===== state =====
+const blank=()=>({solo:{}, log:[], updatedAt:null});
+let S=blank(), docRef=null, mode="local", writing=false, pending=false, timer=null, sample=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setStatus=t=>{$("#status").textContent=t};
+function lsGet(){try{const v=localStorage.getItem("decomp-route-gh");return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(){try{localStorage.setItem("decomp-route-gh",JSON.stringify(S))}catch(e){}}
+function norm(o){const s=Object.assign(blank(),o||{});if(!Array.isArray(s.log))s.log=[];if(!s.solo||typeof s.solo!=="object")s.solo={};return s}
+function save(){S.updatedAt=new Date().toISOString();lsSet();if(mode!=="db"){setStatus("이 브라우저에만 저장됨");return}setStatus("저장 중");clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){if(writing){pending=true;return}writing=true;try{await docRef.set(JSON.parse(JSON.stringify(S)));setStatus("저장됨")}catch(e){setStatus(e&&e.code==="invalid_argument"?"읽기 전용":"저장 실패")}writing=false;if(pending){pending=false;flush()}}
+async function ask(prompt,out,btn){
+  if(!sample){offline(prompt,out);return}
+  out.hidden=false;out.textContent="생각하는 중…";if(btn)btn.disabled=true;
+  try{const r=await sample(prompt,{onText:({text})=>{out.textContent=text},cache:false});out.textContent=r.text}
+  catch(e){out.textContent=e&&e.code==="rate_limited"?"요청이 많아요. 잠시 후 다시 눌러 주세요.":"응답을 받지 못했어요. 다시 눌러 주세요."}
+  if(btn)btn.disabled=false;
+}
+const STYLE="한국어로, 짧은 문장, 한 문장에 한 내용(ASD-STE100 원칙)으로 써라. 칭찬은 근거가 있을 때만.";
+
+// ===== routing =====
+const VIEWS=["route","tools","walk","solo","mece","habit"];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:"route";VIEWS.forEach(n=>{$("#v-"+n).hidden=n!==v});document.querySelectorAll("nav a").forEach(a=>{a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});if(v==="route")drawMap();window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+
+// ===== map =====
+let selStation=0;
+const FAMC={blue:"var(--blue)",amber:"var(--amber)",green:"var(--green)"};
+function drawMap(){
+  const fig=$("#mapFig"),s=$("#map"),W=fig.clientWidth;if(!W)return;
+  const vert=W<900,n=STATIONS.length;let g="",pos=[];
+  if(vert){let y=30;STATIONS.forEach(st=>{pos.push([28,y]);y+=40+st.tools.length*26+18});const H=y-10;if(Math.abs(fig.clientHeight-H)>2)fig.style.height=H+"px"}
+  else{fig.style.height="";const H=fig.clientHeight;STATIONS.forEach((_,i)=>pos.push([70+(W-170)*i/(n-1),H*0.3]))}
+  STATIONS.forEach((st,i)=>{const [x,y]=pos[i],op=i===selStation?1:.6;
+    st.tools.forEach((tid,j)=>{const t=TOOLMAP[tid],c=FAMC[t.fam];let x1,y1,x2,y2;
+      if(vert){x1=x+34;y1=y+34+j*26;x2=x1;y2=y1;g+='<circle cx="'+x1+'" cy="'+y1+'" r="5" fill="var(--bg)" stroke="'+c+'" stroke-width="3" opacity="'+op+'"/><text x="'+(x1+12)+'" y="'+(y1+5)+'" font-size="14" fill="var(--ink)">'+t.n+'</text>'}
+      else{x1=x;y1=y+44+j*34;const prev=j?y+44+(j-1)*34:y+14;g+='<line x1="'+x+'" y1="'+prev+'" x2="'+x+'" y2="'+y1+'" stroke="'+c+'" stroke-width="5" stroke-linecap="round" opacity="'+op+'"/><circle cx="'+x1+'" cy="'+y1+'" r="5" fill="var(--bg)" stroke="'+c+'" stroke-width="3"/><text x="'+(x1+11)+'" y="'+(y1+5)+'" font-size="13.5" fill="var(--ink)">'+t.n+'</text>'}
+    });
+  });
+  const a=pos[0],b=pos[n-1];
+  g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--red)" stroke-width="12" stroke-linecap="round"/>';
+  STATIONS.forEach((st,i)=>{const [x,y]=pos[i],on=i===selStation;
+    g+='<g class="st" tabindex="0" role="button" data-i="'+i+'" aria-label="'+(i+1)+'번 역 '+st.n+'">';
+    g+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+(on?17:13)+'" fill="'+(on?"var(--ink)":"var(--bg)")+'" stroke="'+(on?"var(--ink)":"var(--red)")+'" stroke-width="5"/>';
+    g+='<text x="'+x+'" y="'+(y+5)+'" font-size="14" font-weight="800" text-anchor="middle" fill="'+(on?"var(--bg)":"var(--ink)")+'" style="stroke:none;font-family:Figtree,sans-serif">'+(i+1)+'</text>';
+    g+=vert?'<text x="'+(x+28)+'" y="'+(y+6)+'" font-size="16" font-weight="700" fill="var(--ink)">'+st.n+'</text>'
+           :'<text x="'+x+'" y="'+(y-28)+'" font-size="15" font-weight="700" text-anchor="middle" fill="var(--ink)">'+st.n+'</text>';
+    g+='<rect x="'+(x-20)+'" y="'+(y-20)+'" width="'+(vert?200:40)+'" height="40" fill="transparent" style="stroke:none"/></g>';
+  });
+  s.innerHTML=g;
+  s.querySelectorAll(".st").forEach(el=>{const f=()=>{selStation=+el.dataset.i;drawMap();renderStation()};el.addEventListener("click",f);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})});
+}
+const mapRO=new ResizeObserver(()=>{if(!$("#v-route").hidden)drawMap()});mapRO.observe($("#mapFig"));
+function renderStation(){
+  const st=STATIONS[selStation];
+  $("#stationDetail").innerHTML=
+   '<div class="panel stack"><div class="row between"><h2>'+(selStation+1)+'. '+st.n+'</h2><span class="pill red">'+(selStation+1)+' / 7</span></div>'+
+   '<p style="font-size:18px;font-weight:700">'+st.q+'</p>'+
+   '<dl class="fmt"><div><dt>이 역에서 스스로 물을 질문</dt><dd><ul class="list">'+st.ask.map(x=>'<li>'+x+'</li>').join("")+'</ul></dd></div>'+
+   '<div><dt>산출물</dt><dd>'+st.out+'</dd></div></dl></div>'+
+   '<div class="panel stack"><dl class="fmt"><div><dt>쓰는 사고 도구</dt><dd class="row">'+st.tools.map(t=>'<a class="pill '+TOOLMAP[t].fam+'" href="#tools" data-tool="'+t+'" style="text-decoration:none">'+TOOLMAP[t].n+' →</a>').join("")+'</dd></div>'+
+   '<div><dt>흔한 실수</dt><dd>'+st.mistake+'</dd></div>'+
+   '<div><dt>면접에서 이렇게 말하기</dt><dd><i>'+st.say+'</i></dd></div></dl>'+
+   '<div class="row"><a href="#walk" data-walk="'+selStation+'">예시 풀이에서 이 단계 보기 →</a></div></div>';
+  $("#stationDetail").querySelectorAll("[data-tool]").forEach(a=>a.addEventListener("click",()=>{selTool=a.dataset.tool;renderTools()}));
+  $("#stationDetail").querySelectorAll("[data-walk]").forEach(a=>a.addEventListener("click",()=>{walkI=+a.dataset.walk;renderWalk()}));
+}
+
+// ===== tools =====
+let selTool="mece",voice="eli5";
+function renderTools(){
+  const L=$("#toolList");L.innerHTML="";
+  TOOLS.forEach(t=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",t.id===selTool);b.innerHTML='<span>'+t.n+'</span><span class="pill '+t.fam+'">'+({blue:"구조화",amber:"가설·우선순위",green:"데이터·검증"})[t.fam]+'</span>';b.onclick=()=>{selTool=t.id;renderTools()};L.appendChild(b)});
+  const t=TOOLMAP[selTool],used=STATIONS.map((s,i)=>s.tools.includes(t.id)?(i+1)+". "+s.n:null).filter(Boolean);
+  $("#toolCard").innerHTML='<div class="row between"><h2>'+t.n+'</h2><span class="voice" role="group" aria-label="설명 방식"><button type="button" data-v="eli5" aria-pressed="'+(voice==="eli5")+'">쉽게</button><button type="button" data-v="ste" aria-pressed="'+(voice==="ste")+'">간결하게</button></span></div>'+
+   '<p style="font-size:18px">'+(voice==="eli5"?t.eli5:t.ste)+'</p>'+
+   '<dl class="fmt"><div><dt>언제 쓰나</dt><dd>'+t.when+(used.length?' <span class="muted small">(노선: '+used.join(", ")+')</span>':'')+'</dd></div>'+
+   '<div><dt>방법</dt><dd><ol class="list">'+t.how.map(x=>'<li>'+x+'</li>').join("")+'</ol></dd></div>'+
+   '<div><dt>예시</dt><dd>'+t.ex+'</dd></div>'+
+   '<div><dt>흔한 실수</dt><dd><ul class="list">'+t.mistake.map(x=>'<li>'+x+'</li>').join("")+'</ul></dd></div>'+
+   '<div><dt>바로 해 보기</dt><dd>'+t.try+'</dd></div></dl>';
+  $("#toolCard").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{voice=b.dataset.v;renderTools()});
+}
+
+// ===== walk =====
+let walkI=0;const walkMine={};
+function renderWalk(){
+  const sb=$("#walkSteps");sb.innerHTML="";
+  STATIONS.forEach((st,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(i+1)+". "+st.n;b.setAttribute("aria-pressed",i===walkI);b.onclick=()=>{walkMine[walkI]=$("#wMine").value;walkI=i;renderWalk()};sb.appendChild(b)});
+  const st=STATIONS[walkI],w=WALK[walkI];
+  $("#wTitle").textContent=(walkI+1)+". "+st.n;$("#wTool").textContent=st.tools.map(t=>TOOLMAP[t].n).join(" · ");
+  $("#wQ").textContent=w.mine;$("#wMine").value=walkMine[walkI]||"";
+  $("#wAnswer").innerHTML='<p class="muted">왼쪽에 먼저 생각을 적고 "풀이 펼치기"를 누르세요.</p>';
+  $("#wNext").disabled=walkI===STATIONS.length-1;
+}
+$("#wShow").onclick=()=>{const w=WALK[walkI];walkMine[walkI]=$("#wMine").value;
+  $("#wAnswer").innerHTML='<div class="reveal"><h3>풀이</h3><ul class="list">'+w.ans.map(x=>'<li>'+x+'</li>').join("")+'</ul></div><div class="why"><b>왜 이렇게 생각했나</b><p style="margin-top:4px">'+w.why+'</p></div>'+
+   (walkI===2?'<div class="tree treebox">'+treeHTML(parseTree("응급실 체류 시간\n  도착~분류\n    사람 / 공간 / 절차\n  분류~진료\n    사람 / 공간 / 절차\n  진료~검사 결과\n    사람 / 공간 / 절차\n  결과~퇴실\n    병상 대기\n    귀가 수속"))+'</div>':'');};
+$("#wNext").onclick=()=>{walkMine[walkI]=$("#wMine").value;if(walkI<STATIONS.length-1){walkI++;renderWalk()}};
+
+// ===== tree =====
+function parseTree(txt){
+  const root={t:null,c:[],d:-1},stack=[root];
+  txt.split("\n").forEach(raw=>{if(!raw.trim())return;const line=raw.replace(/\t/g,"  ");const ind=line.match(/^\s*/)[0].length;const t=line.trim().replace(/^[-*•]\s*/,"");
+    const d=Math.floor(ind/2);const node={t,c:[],d};while(stack.length>1&&stack[stack.length-1].d>=d)stack.pop();stack[stack.length-1].c.push(node);stack.push(node)});
+  return root.c;
+}
+function treeHTML(nodes){if(!nodes.length)return"";return"<ul>"+nodes.map(n=>'<li><span class="node">'+esc(n.t)+"</span>"+treeHTML(n.c)+"</li>").join("")+"</ul>"}
+function treeStats(nodes){let depth=0,count=0;const walk=(ns,d)=>ns.forEach(n=>{count++;depth=Math.max(depth,d);walk(n.c,d+1)});walk(nodes,1);return{depth,count}}
+
+// ===== solo =====
+let soloP="p3",soloI=0,soloTimer=null;
+const GUIDE=[
+ "형식: \"[사용자]가 [결정]을 더 잘 내려서 [지표]를 [목표]만큼 바꾼다.\" 사용자 후보를 2–3명 적고 하나를 고르세요.",
+ "질문 5개를 적고, 답을 못 들었다면 둘 가정을 각각 옆에 적으세요. 5 Whys로 증상 밑의 원인도 한 줄로.",
+ "들여쓰기(스페이스 2칸)로 이슈 트리를 쓰세요. 첫 줄은 핵심 질문이나 지표, 다음 줄부터 가지. 오른쪽에 나무로 그려집니다.",
+ "가설 2–3개. 각각: 가설 한 문장 / 맞다면 데이터에서 보일 것 / 확인 방법 / 순서와 이유.",
+ "객체 / 속성(+데이터 출처) / 관계 / 행동 순서로. 데이터의 품질 문제와 대략적 규모(페르미)도.",
+ "첫 버전 한 문장 / 사용자가 그걸로 하는 행동 / 첫 주에 누가 써 보나 / 성공 확인 방법.",
+ "위험 3개(데이터, 사용자, 조직)와 각각의 확인 방법. 마지막에 결론 먼저 3문장 요약."
+];
+function soloData(){if(!S.solo[soloP])S.solo[soloP]={steps:{},custom:""};return S.solo[soloP]}
+function probText(){return soloP==="custom"?(soloData().custom||"(문제를 입력하세요)"):PROBS.find(p=>p.id===soloP).t}
+function renderSolo(){
+  const pb=$("#probBtns");pb.innerHTML="";
+  PROBS.forEach((p,i)=>{const b=document.createElement("button");b.type="button";const d=S.solo[p.id],n=d?Object.values(d.steps||{}).filter(v=>v&&v.trim()).length:0;
+    b.textContent=(p.id==="custom"?"내 문제":"문제 "+(i+1))+(n?" · "+n+"/7":"");b.setAttribute("aria-pressed",p.id===soloP);b.onclick=()=>{flushSolo();soloP=p.id;$("#sCoachOut").hidden=true;renderSolo()};pb.appendChild(b)});
+  $("#customBox").hidden=soloP!=="custom";if(soloP==="custom"&&document.activeElement!==$("#customProb"))$("#customProb").value=soloData().custom||"";
+  $("#probText").textContent=probText();
+  const sb=$("#soloSteps");sb.innerHTML="";const D=S.solo[soloP]||{steps:{}};
+  STATIONS.forEach((st,i)=>{const b=document.createElement("button");b.type="button";const done=D.steps&&D.steps[i]&&D.steps[i].trim();b.textContent=(done?"✓ ":"")+(i+1)+". "+st.n;b.setAttribute("aria-pressed",i===soloI);b.onclick=()=>{flushSolo();soloI=i;$("#sCoachOut").hidden=true;renderSolo()};sb.appendChild(b)});
+  const st=STATIONS[soloI];$("#sTitle").textContent=(soloI+1)+". "+st.n;$("#sTool").textContent=st.tools.map(t=>TOOLMAP[t].n).join(" · ");
+  $("#sGuide").innerHTML='<p style="font-weight:700">'+st.q+'</p><p class="small muted" style="margin-top:4px">'+GUIDE[soloI]+'</p>';
+  const ta=$("#sText");if(document.activeElement!==ta)ta.value=(D.steps&&D.steps[soloI])||"";
+  ta.placeholder=soloI===2?"응급실 체류 시간\n  도착~분류\n    사람 부족\n    공간 부족\n  분류~진료\n  …":"";
+  $("#treePanel").hidden=soloI!==2;if(soloI===2)updateTree();
+  $("#sProgress").innerHTML=STATIONS.map((s,i)=>{const v=D.steps&&D.steps[i]&&D.steps[i].trim();return'<div class="row between" style="padding:4px 0;border-top:1px solid var(--line)"><span>'+(i+1)+". "+s.n+'</span><span class="pill '+(v?"green":"")+'">'+(v?"작성함":"아직")+'</span></div>'}).join("");
+}
+function updateTree(){const nodes=parseTree($("#sText").value);$("#treeView").innerHTML=treeHTML(nodes)||'<p class="small muted">아직 가지가 없어요.</p>';const s=treeStats(nodes);$("#treeStat").textContent=s.count?("가지 "+s.count+"개 · 깊이 "+s.depth+"층"+(s.depth>4?" · 너무 깊어요. 3층이면 충분합니다.":"")):""}
+function flushSolo(){clearTimeout(soloTimer);const d=soloData(),v=$("#sText").value;if((d.steps[soloI]||"")!==v){d.steps[soloI]=v;save();$("#soloSaved").textContent="저장됨"}}
+$("#sText").addEventListener("input",()=>{if(soloI===2)updateTree();$("#soloSaved").textContent="입력 중";clearTimeout(soloTimer);soloTimer=setTimeout(()=>{flushSolo();renderSoloProgressOnly()},900)});
+function renderSoloProgressOnly(){const D=soloData();$("#sProgress").innerHTML=STATIONS.map((s,i)=>{const v=D.steps[i]&&D.steps[i].trim();return'<div class="row between" style="padding:4px 0;border-top:1px solid var(--line)"><span>'+(i+1)+". "+s.n+'</span><span class="pill '+(v?"green":"")+'">'+(v?"작성함":"아직")+'</span></div>'}).join("")}
+$("#customProb").addEventListener("input",e=>{soloData().custom=e.target.value;$("#probText").textContent=probText();clearTimeout(soloTimer);soloTimer=setTimeout(save,900)});
+function prior(){const D=soloData();return STATIONS.slice(0,soloI).map((s,i)=>D.steps[i]&&D.steps[i].trim()?"["+(i+1)+". "+s.n+"]\n"+D.steps[i].trim():null).filter(Boolean).join("\n\n")||"(없음)"}
+$("#sHint").onclick=()=>{const st=STATIONS[soloI];ask("너는 문제 분해를 가르치는 코치다. 학생이 아래 단계에서 막혔다. 답을 알려주지 마라. 학생이 스스로 다음 생각을 하게 만드는 질문 하나만 한 문장으로 써라. 한국어로.\n문제: "+probText()+"\n단계: "+(soloI+1)+". "+st.n+" ("+st.q+")\n이전 단계 내용:\n"+prior()+"\n이 단계에 지금까지 쓴 것:\n"+($("#sText").value.trim()||"(아직 없음)"),$("#sCoachOut"),$("#sHint"))};
+$("#sCoach").onclick=()=>{const st=STATIONS[soloI],v=$("#sText").value.trim();if(!v){const o=$("#sCoachOut");o.hidden=false;o.textContent="먼저 이 단계에 답을 적어 주세요. 막히면 '힌트'를 눌러 보세요.";return}flushSolo();
+  ask("너는 팔란티어 FDE 면접관이자 문제 분해 코치다. 아래 단계 하나만 평가해라. "+STYLE+"\n문제: "+probText()+"\n단계: "+(soloI+1)+". "+st.n+"\n이 단계의 목표: "+st.q+"\n기대 산출물: "+st.out+"\n이 단계의 사고 도구: "+st.tools.map(t=>TOOLMAP[t].n).join(", ")+"\n이전 단계 내용:\n"+prior()+"\n\n학생의 답:\n"+v+"\n\n형식(이 순서 그대로):\n1. 잘한 점 1개\n2. 빠지거나 약한 점 2개 (사고 도구 기준으로. 예: MECE 위반이면 어느 가지가 겹치는지)\n3. 고친 예시 1개 (학생 답을 크게 바꾸지 말고 한 부분만)\n4. 다음 단계로 넘어가기 전에 스스로 답할 질문 1개",$("#sCoachOut"),$("#sCoach"))};
+
+// ===== mece =====
+let mi=0,mAnswered=false;
+function renderMece(){
+  const m=MECE[mi],box=$("#meceBox");mAnswered=false;
+  box.innerHTML='<div class="row between"><span class="small muted">'+(mi+1)+' / '+MECE.length+'</span><div class="row"><button type="button" id="mPrev">이전</button><button type="button" id="mNext">다음</button></div></div>'+
+   '<h2>'+m.q+'</h2><div class="chips">'+m.items.map(x=>'<span>'+x+'</span>').join("")+'</div>'+
+   '<div class="opts">'+MOPTS.map((o,i)=>'<button type="button" data-o="'+i+'">'+o+'</button>').join("")+'</div><div id="mExp" class="stack" hidden></div>';
+  box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(mAnswered)return;mAnswered=true;const i=+b.dataset.o;
+    b.classList.add(i===m.a?"right":"wrong");box.querySelector('[data-o="'+m.a+'"]').classList.add("right");
+    const ex=$("#mExp");ex.hidden=false;ex.innerHTML='<p><b>'+(i===m.a?"맞아요. ":"정답은 "+MOPTS[m.a]+". ")+'</b>'+m.e+'</p><div class="why"><b>고친 버전</b><p style="margin-top:4px">'+m.fix+'</p></div>'});
+  $("#mPrev").disabled=mi===0;$("#mNext").disabled=mi===MECE.length-1;
+  $("#mPrev").onclick=()=>{mi--;renderMece()};$("#mNext").onclick=()=>{mi++;renderMece()};
+}
+
+// ===== habit =====
+let di=Math.floor(Math.random()*DAILY.length);
+function renderHabits(){$("#habitCards").innerHTML=HABITS.map(h=>'<div class="panel stack"><h3>'+h.t+'</h3><p class="small">'+h.d+'</p></div>').join("")}
+function renderDaily(){const d=DAILY[di];$("#dailyKind").textContent=d[0];$("#dailyPrompt").textContent=d[1];$("#dailyHow").textContent="방법: "+d[2]}
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()};
+function renderLog(){
+  const L=S.log,days=new Set(L.map(e=>dayKey(e.t)));$("#dayCount").textContent=days.size;$("#entryCount").textContent=L.length;
+  let dots="";for(let i=27;i>=0;i--){const d=new Date(Date.now()-i*86400000);dots+='<i class="'+(days.has(dayKey(d))?"on":"")+'" title="'+(d.getMonth()+1)+"/"+d.getDate()+'"></i>'}$("#dots").innerHTML=dots;
+  const box=$("#logList");box.innerHTML="";
+  if(!L.length){box.innerHTML='<p class="small muted">아직 기록이 없어요. 왼쪽 문제를 풀고 "기록하기"를 누르면 여기에 쌓입니다.</p>';return}
+  L.slice(-6).reverse().forEach(e=>{const d=new Date(e.t),el=document.createElement("div");el.className="logitem";
+    const h=document.createElement("div");h.className="small muted";h.textContent=(d.getMonth()+1)+"/"+d.getDate()+" · "+e.k+" · "+e.p;
+    const b=document.createElement("div");b.style.whiteSpace="pre-wrap";b.textContent=e.a;el.appendChild(h);el.appendChild(b);box.appendChild(el)});
+}
+$("#newPrompt").onclick=()=>{let n;do{n=Math.floor(Math.random()*DAILY.length)}while(n===di&&DAILY.length>1);di=n;renderDaily();$("#dailyText").value="";$("#dailyOut").hidden=true};
+$("#dailySave").onclick=()=>{const a=$("#dailyText").value.trim();if(!a){$("#dailyOut").hidden=false;$("#dailyOut").textContent="먼저 답을 적어 주세요.";return}
+  const d=DAILY[di];S.log.push({t:new Date().toISOString(),k:d[0],p:d[1],a});if(S.log.length>400)S.log=S.log.slice(-400);save();renderLog();$("#dailyText").value="";$("#dailyOut").hidden=false;$("#dailyOut").textContent="기록했어요. 내일 또 하나 풀어요."};
+$("#dailyAsk").onclick=()=>{const a=$("#dailyText").value.trim(),d=DAILY[di];if(!a){$("#dailyOut").hidden=false;$("#dailyOut").textContent="먼저 답을 적어 주세요.";return}
+  ask("너는 문제 분해 코치다. 학생의 10분 연습 답을 짧게 평가해라. "+STYLE+"\n유형: "+d[0]+"\n문제: "+d[1]+"\n학생 답:\n"+a+"\n\n형식: 1) 잘한 점 1줄 2) 고칠 점 2줄 (MECE, 수식, 가정 명시 기준) 3) 더 나은 답 예시 3줄 이내",$("#dailyOut"),$("#dailyAsk"))};
+
+// ===== boot =====
+function renderAll(){renderStation();renderTools();renderWalk();renderSolo();renderLog()}
+const local=lsGet();if(local)S=norm(local);
+renderHabits();renderDaily();renderMece();renderAll();route();
+
+(async()=>{try{
+  const c=window.claude;if(!c||!c.use){setStatus("이 브라우저에만 저장됨");return}
+  c.use("sample").then(s=>{sample=s});
+  const db=await c.use("db");if(!db){setStatus("이 브라우저에만 저장됨");return}
+  docRef=db.doc("practice/main");let first=true;
+  const t=setTimeout(()=>{if(first)setStatus("저장소 연결 지연 중")},10000);
+  docRef.onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(t);if(snap.metadata.hasPendingWrites)return;
+    if(snap.exists){S=norm(snap.data());lsSet()}else if(first&&local){S=norm(local);mode="db";flush()}
+    first=false;mode="db";setStatus("저장됨");renderSolo();renderLog()},
+   e=>{clearTimeout(t);mode="local";setStatus("이 브라우저에만 저장됨")});
+}catch(e){setStatus("이 브라우저에만 저장됨")}})();
+}
+</script>
+
+</body>
+</html>
