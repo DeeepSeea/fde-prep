@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FDE 준비 허브</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: a field-deployment logbook — sticky tab bar, one column of sections, mono labels for levels and scores. */
 :root{color-scheme:dark;
@@ -121,6 +119,12 @@ textarea{width:100%;min-height:180px;font:inherit;font-size:14px;line-height:1.6
 .chatin textarea{min-height:64px}
 .modebar{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Pretendard everywhere */
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2-variations"),url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2")}
+html body,html body *,svg text{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif!important}
+h1,h2,.brand,.big,.foot .b,.total{font-weight:800!important;letter-spacing:-.025em}
+body{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
