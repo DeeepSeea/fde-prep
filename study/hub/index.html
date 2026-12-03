@@ -6,27 +6,27 @@
 <title>FDE 준비 허브</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: a field-deployment logbook — sticky tab bar, one column of sections, mono labels for levels and scores. */
-:root{
-  --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --muted:#5a6878; --line:#d8dee6;
-  --accent:#1f5fbf; --accent-soft:#e3ecfa; --signal:#d9731a; --signal-soft:#fbeedf; --ok:#2f8a57; --ok-soft:#e2f3e9;
-  --font-display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+:root{color-scheme:dark;
+  --bg:#0b0b0b; --panel:#141414; --ink:#f2f2f2; --muted:#a0a0a0; --line:#2a2a2a;
+  --accent:#c6ff00; --accent-soft:rgba(198,255,0,.13); --signal:#c6ff00; --signal-soft:rgba(198,255,0,.10); --ok:#5ce1e6; --ok-soft:rgba(92,225,230,.12);
+  --font-display:"Gasoek One","IBM Plex Sans KR",sans-serif;
   --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f151c; --panel:#17202a; --ink:#e6ecf2; --muted:#9aa8b7; --line:#2a3644;
-  --accent:#7fb0ff; --accent-soft:#1c2c45; --signal:#f0a25a; --signal-soft:#3a2716; --ok:#6fcf97; --ok-soft:#173326; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f151c; --panel:#17202a; --ink:#e6ecf2; --muted:#9aa8b7; --line:#2a3644;
-  --accent:#7fb0ff; --accent-soft:#1c2c45; --signal:#f0a25a; --signal-soft:#3a2716; --ok:#6fcf97; --ok-soft:#173326; color-scheme:dark}
+h1,h2{font-weight:400!important;letter-spacing:-.01em}
+h1::after{content:"";display:block;width:54px;height:6px;background:#c6ff00;margin-top:14px}
+.eyebrow,.fmt dt,.stage .lv{font-family:"Space Grotesk",var(--font-mono)!important;font-weight:700;color:#c6ff00!important}
+.brand{font-weight:400!important}
+a{color:#c6ff00}
+button.primary,.btn-primary{color:#0b0b0b!important}
 *{box-sizing:border-box}
 body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.65}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
 .wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .topin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:12px}
@@ -536,7 +536,7 @@ function route(){
 window.addEventListener("hashchange", route);
 
 const tid=(p,l,i)=>"t-"+p+"-"+(l+1)+"-"+(i+1);
-const lvOf=k=>S.levels[k]??0;
+const lvOf=k=>(S.levels[k]==null?0:S.levels[k]);
 const total=s=>RUBRIC.reduce((a,r)=>a+(s[r.k]||0),0);
 
 // ---------- overview ----------
@@ -821,7 +821,7 @@ function renderHistory(){
   let h='<thead><tr><th>날짜</th><th>문제</th><th>방식</th>'+RUBRIC.map(r=>'<th class="num">'+r.n+'</th>').join("")+'<th class="num">합계</th></tr></thead><tbody>';
   A.slice(-6).reverse().forEach(a=>{
     const d=new Date(a.t), p=PROBLEMS.find(x=>x.id===a.pid);
-    h+='<tr><td class="mono">'+(d.getMonth()+1)+'/'+d.getDate()+'</td><td>'+(p?p.tag:"–")+'</td><td>'+(a.mode==="role"?"롤플레이"+(a.lang==="en"?" (EN)":""):"글")+'</td>'+RUBRIC.map(r=>'<td class="num">'+(a.s[r.k]??0)+'</td>').join("")+'<td class="num"><b>'+total(a.s)+'</b></td></tr>';
+    h+='<tr><td class="mono">'+(d.getMonth()+1)+'/'+d.getDate()+'</td><td>'+(p?p.tag:"–")+'</td><td>'+(a.mode==="role"?"롤플레이"+(a.lang==="en"?" (EN)":""):"글")+'</td>'+RUBRIC.map(r=>'<td class="num">'+(a.s[r.k]==null?0:a.s[r.k])+'</td>').join("")+'<td class="num"><b>'+total(a.s)+'</b></td></tr>';
   });
   tb.innerHTML=h+'</tbody>';
 }
